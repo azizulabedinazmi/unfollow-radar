@@ -1,87 +1,94 @@
-# 📱 Instagram Unfollowers (my private build)
+<div align="center">
 
-> **Private build.** Built and run by me, with no third-party requests. See [PRIVATE-BUILD.md](PRIVATE-BUILD.md) for what changed and how to build it.
+<img src="assets/logo.svg" width="120" alt="Unfollow Radar logo">
 
-[![Maintenance](https://img.shields.io/maintenance/yes/2026)](https://github.com/davidarroyo1234/InstagramUnfollowers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+# Unfollow Radar
 
-A nifty tool that lets you see who doesn't follow you back on Instagram.  
-<u>Browser-based and requires no downloads or installations!</u>
+**See who doesn't follow you back on Instagram. Built by you, run by you, with nothing leaving your browser.**
 
-> ⚡ **Live Streaming & Fast Cache:** Accounts now appear dynamically on screen in real time as batches are fetched from Instagram. In addition, completed scans are cached locally so you can reload your audit instantly (0ms) without making unnecessary API calls!
+`0 third-party requests` · `self-built` · `stop button` · `safe pacing` · `MIT`
 
-## 🖥️ Desktop Usage
-
-1. Build it (`npm ci --ignore-scripts`, then `npm run build`) and open your own copy page: `public/index.html` (see [PRIVATE-BUILD.md](PRIVATE-BUILD.md)). Check that its SHA-256 matches the one your build printed.
-2. Press the COPY button to copy the code:
-   <br/><img src="./assets/copy_code.png" alt="Copy code button" />
-3. Go to the Instagram website and log in to your account.
-4. Open the developer console:
-   - Windows / Linux: `Ctrl + Shift + J`
-   - Mac OS: `⌘ + ⌥ + I`
-5. Paste the code into the console and press `Enter`. You'll see this interface:
-   <br/><img src="./assets/initial.png" alt="Initial screen" />
-6. Click **"Run Scan"** to start scanning (or **"⚡ Load previous scan"** to open your saved results instantly).
-7. As scanning runs, accounts appear live on screen, and follow-back status updates automatically:
-   <br/><img src="./assets/results.png" alt="Results screen" />
-8. 🤍 **Whitelist users** by clicking their profile image.
-9. 🌐 **Switch language** anytime between English, Spanish and Turkish using the `🌐 EN / ES / TR` button in the top bar.
-10. 💾 **Manage your whitelist** via Settings:
-    - Export: Save your whitelist as a JSON backup file
-    - Import: Restore or merge whitelisted users from a file
-    - Paste: Bulk-paste usernames directly into your protected whitelist
-    - Clear: Remove all users from whitelist
-    <br/><img src="./assets/settings_whitelist.png" alt="Settings screen" />
-11. ✅ **Select users** to unfollow using the checkboxes.
-12. ⚙️ **Customize script timings and language** via the "Settings" button:
-    <br/><img src="./assets/settings.png" alt="Settings screen" />
-
-## 📭 Manage Pending Follow Requests
-
-1. Export `pending_follow_requests.json` from your Instagram data export (`connections/followers_and_following`)
-2. Drop it on the "Manage pending requests" area next to RUN
-3. Scan and select which requests to manage
-4. Optional: in the "Whitelisted" tab, select pending accounts and use ♻️ **Recycle** to cancel each request and send it again
-
-   <br/><img src="./assets/pending_requests.png" alt="Pending requests screen" />
-
-## 📱 Mobile Usage
-
-For Android users who want to use it on mobile:
-1. Download the latest version of [Eruda Android Browser](https://github.com/liriliri/eruda-android/releases/)
-2. Open Instagram web through the Eruda browser
-3. Follow the same steps as desktop (the console will be automatically available when clicking the Eruda icon)
-
-## ✨ Features
-
-- 🔍 **Scan & Detect**: Accurately identifies users who don't follow you back.
-- ⚡ **Live Progressive Streaming**: Accounts stream dynamically onto your screen as each batch arrives, eliminating blank waiting screens on large accounts.
-- ⚡ **Instant Local Cache (0ms load)**: Re-open and review previously completed audits instantly without re-scraping from scratch.
-- 🌐 **Trilingual (EN / ES / TR)**: Native English, Spanish and Turkish support with instant switching.
-- 🛡️ **Anti-Ban & Session Protection**: Uses full Instagram Web headers (`X-ASBD-ID`, `X-CSRFToken`, `XMLHttpRequest`) to prevent forced logouts and suspicious activity flags.
-- 🛡️ **Action-Block Guard**: Double-checks unfollow API responses to prevent ghost unfollows; halts the queue automatically if Instagram returns `feedback_required` to protect your account.
-- ⏳ **Smart Rate-Limit & Soft-Block Backoff**: Automatically pauses and retries if Instagram returns HTTP 429 or HTTP 400 (`feedback_required`) with exponential cooldowns instead of failing.
-- ⚠️ **Wrong-Detect Guard**: Expanded page limits supporting accounts with tens of thousands of followers, with safe lock preventing accidental unfollows if a scan is interrupted.
-- 🤍 **Persistent & Bulk Whitelist**: Protect specific accounts with local persistence, JSON export/import, and direct username list pasting.
-- 📭 **Pending Requests Manager**: Upload `pending_follow_requests.json` from your Instagram data export to review the follow requests you sent and cancel the pending ones.
-- ⚙️ **Customizable Timings**: Control request pacing to match your account safety preferences.
-- 🎨 **Apple-inspired UI**: Clean, responsive, and minimalist interface.
-- 🔒 **100% Client-Side Privacy**: All data is processed locally in your browser. No credentials or data are sent to external servers.
-
-## 🛠️ Development
-
-- Node version: Node 16+ / Node 18+ / Node 20+
-- Install dependencies: `npm ci --ignore-scripts`
-- Build: `npm run build`
-- Dev server with live reload: `npm run build-dev`
-- `public/index.html` is regenerated by `npm run build`; don't edit the embedded script by hand.
+</div>
 
 ---
 
-## ⚖️ Legal & License
+## ⚡ Quick start (Windows)
 
-**Disclaimer:** This tool is not affiliated, associated, authorized, endorsed by, or officially connected with Instagram.
+You need [Node.js](https://nodejs.org) 18 or newer, installed once.
 
-⚠️ **Use at your own risk!**
+**Double-click `Start Unfollow Radar.cmd`**, or run this in the project folder:
 
-📜 Licensed under the [MIT License](LICENSE)
+```powershell
+npm start
+```
+
+The first time, this installs the exact locked build tools. Every time, it builds the script, prints its **SHA-256** and opens the copy page.
+
+Then:
+
+1. On the copy page, check that the SHA-256 matches the one in your terminal, and press **Copy code**.
+2. Open **instagram.com** and log in.
+3. Press `Ctrl + Shift + J` to open the console. If Chrome asks, type `allow pasting` first.
+4. Paste and press `Enter`.
+5. Press **Run Scan**. Review the list, whitelist anyone you want to keep (click their picture), then unfollow the ones you pick.
+
+Prefer a bookmark? Drag **★ Drag to bookmarks bar** from the copy page to your bookmarks bar, then click it on instagram.com.
+
+## 🛡️ Safety rails (added in this build)
+
+| Rail | What it does |
+|---|---|
+| **Stop button** | Halts the unfollow queue right after the current request, even during a long pause |
+| **Per-run cap** | At most **100 unfollows per run**; the rest wait for another day |
+| **Enforced pacing** | At least 4 s between unfollows and a 2 min pause every 5. Settings and stored values can't go lower |
+| **Account guard** | If the logged-in Instagram account changes mid-run, it stops at once |
+| **Whitelist that works** | Accounts are matched by id **or** username, so pasted usernames are really protected. Whitelisted accounts are never queued |
+| **Clear confirm** | Shows how many accounts will be unfollowed and about how long it takes |
+| **Safe files** | CSV exports can't run spreadsheet formulas. Imported whitelists are checked: real usernames only, no outside images |
+| **Original guards kept** | Action-block detection, 429 backoff, and the partial-scan unfollow lock |
+
+## 🔒 Privacy (what changed from the original)
+
+| Original | Unfollow Radar |
+|---|---|
+| Whitelist avatars from `api.dicebear.com` (usernames sent to a third party) | Drawn locally |
+| Raw Instagram replies printed to the console | Short messages only |
+| Copy page loaded Google Fonts and cdnjs | No outside files. A strict Content-Security-Policy blocks all requests |
+| You pasted code someone else built | You build it. The page shows a SHA-256 to compare |
+| CI: `npm install`, auto-publish on push | CI: `npm ci --ignore-scripts`, publishes only when you press Run workflow |
+
+After each build you can confirm it yourself. The only web address the script talks to is `www.instagram.com`. (`www.w3.org` also appears, but only as an SVG label; it is never contacted.)
+
+```powershell
+Select-String -Path dist/dist.js -Pattern 'https?://[a-zA-Z0-9.-]+' -AllMatches | ForEach-Object { $_.Matches.Value } | Sort-Object -Unique
+```
+
+## ✨ Features (same as the original)
+
+- Scan your followers and following and list who doesn't follow back, live as it loads
+- Filters: verified, private, no profile picture; search; pages
+- Whitelist with export, import, paste and clear
+- Instant reload of your last scan from a local cache
+- Pending follow requests manager (from your Instagram data export)
+- English, Spanish and Turkish
+- Copy, JSON and CSV export
+
+## ⚠️ Know the risks
+
+- Unfollow Radar uses Instagram's private web API. **That breaks Instagram's Terms of Use** and can lead to temporary action blocks. Unfollow in small batches, on different days.
+- Code pasted into the console runs as you on instagram.com. Only paste code you built yourself, and check the SHA-256.
+- Your whitelist, settings and last scan are stored in instagram.com's local storage in your own browser (`iu_*` keys). Nothing is sent anywhere, but Instagram's page can read them. To clear them: DevTools → Application → Local Storage.
+
+## 🧰 Project commands
+
+| Command | What it does |
+|---|---|
+| `npm start` | Install (first time), build, open the copy page |
+| `npm run build` | Build `dist/dist.js` and embed it in `public/index.html` |
+| `npm run build-dev` | The original live-reload dev server |
+
+More detail in [PRIVATE-BUILD.md](PRIVATE-BUILD.md): hosting, updating from the original safely, and checks.
+
+## 📜 Credits & license
+
+Based on [InstagramUnfollowers](https://github.com/davidarroyo1234/InstagramUnfollowers) by David Arroyo, MIT License (see [LICENSE](LICENSE)). Not affiliated with Instagram or Meta.

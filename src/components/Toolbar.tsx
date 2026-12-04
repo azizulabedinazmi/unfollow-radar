@@ -82,8 +82,8 @@ export const Toolbar = ({
         >
           <Logo />
           <div className="logo-text">
-            <span>Instagram</span>
-            <span>Unfollowers</span>
+            <span>Unfollow</span>
+            <span>Radar</span>
           </div>
         </div>
         <div className="toolbar-actions">

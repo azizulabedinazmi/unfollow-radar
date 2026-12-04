@@ -919,8 +919,8 @@ export const CancelRequests = ({ state, setState, lang, onLanguageChange }: Canc
           <div className="logo" onClick={goBack}>
             <Logo />
             <div className="logo-text">
-              <span>Instagram</span>
-              <span>Unfollowers</span>
+              <span>Unfollow</span>
+              <span>Radar</span>
               <span className="logo-submodule">{t(lang, "crPendingRequests")}</span>
             </div>
           </div>

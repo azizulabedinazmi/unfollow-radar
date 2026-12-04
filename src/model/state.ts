@@ -29,7 +29,7 @@ type UnfollowingState = {
   readonly filter: UnfollowFilter;
   // Why the queue stopped early (action block / cooldown, or no csrftoken), so
   // the UI does not keep claiming a run is in progress.
-  readonly aborted?: 'blocked' | 'sessionMissing';
+  readonly aborted?: 'blocked' | 'sessionMissing' | 'stopped' | 'accountChanged';
 };
 
 // Pending Requests feature: holds the parsed pending requests being managed.

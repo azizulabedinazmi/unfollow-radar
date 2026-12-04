@@ -29,6 +29,8 @@ module.exports = {
             'react-dom': 'preact/compat',
         },
     },
+    // One self-contained script is the point of this tool, so the size hint is just noise.
+    performance: { hints: false },
     output: {
         filename: 'dist.js',
         path: path.resolve(__dirname, 'dist'),

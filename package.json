@@ -1,5 +1,11 @@
 {
+  "name": "unfollow-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private, self-built Instagram unfollower checker (based on davidarroyo1234/InstagramUnfollowers, MIT).",
+  "license": "MIT",
   "scripts": {
+    "start": "node scripts/start.js",
     "webpack-build": "webpack --mode production",
     "build-dev": "npm run build && webpack serve --mode development",
     "build-prod": "npm run build && webpack serve --mode production",

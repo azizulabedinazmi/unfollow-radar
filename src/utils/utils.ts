@@ -1,3 +1,4 @@
+import { whitelistMatcher } from "./safety";
 import { UserNode } from "../model/user";
 import { DEFAULT_USERS_PER_SEARCH_CYCLE, INSTAGRAM_ASBD_ID, INSTAGRAM_WEB_APP_ID, UNFOLLOWERS_PER_PAGE, WITHOUT_PROFILE_PICTURE_URL_IDS } from "../constants/constants";
 import { ScanningTab } from "../model/scanning-tab";
@@ -93,9 +94,9 @@ export function getUsersForDisplay(
   filter: ScanningFilter,
 ): readonly UserNode[] {
   const users: UserNode[] = [];
-  const whitelistedIds = new Set(whitelistedResults.map(user => user.id));
+  const isWhitelistedUser = whitelistMatcher(whitelistedResults);
   for (const result of results) {
-    const isWhitelisted = whitelistedIds.has(result.id);
+    const isWhitelisted = isWhitelistedUser(result);
     switch (currentTab) {
       case "non_whitelisted":
         if (isWhitelisted) {

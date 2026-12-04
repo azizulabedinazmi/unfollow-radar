@@ -2,8 +2,10 @@ import React from "react";
 import { assertUnreachable, getCurrentPageUnfollowers, getMaxPage, getUsersForDisplay, isWithoutProfilePicture } from "../utils/utils";
 import { State } from "../model/state";
 import { UserNode } from "../model/user";
+import { Timings } from "../model/timings";
 import { saveWhitelist } from "../utils/whitelist-manager";
 import { Language, t } from "../utils/i18n";
+import { clampTimings, MAX_UNFOLLOWS_PER_RUN, normUsername, profileHref, whitelistMatcher } from "../utils/safety";
 
 
 export interface SearchingProps {
@@ -16,6 +18,7 @@ export interface SearchingProps {
   UserCheckIcon: React.FC;
   UserUncheckIcon: React.FC;
   lang: Language;
+  timings: Timings;
 }
 
 export const Searching = ({
@@ -28,6 +31,7 @@ export const Searching = ({
   UserCheckIcon,
   UserUncheckIcon,
   lang,
+  timings,
 }: SearchingProps) => {
   if (state.status !== "scanning") {
     return null;
@@ -56,15 +60,15 @@ export const Searching = ({
 
     switch (state.currentTab) {
       case "non_whitelisted": {
-        const existingIds = new Set(state.whitelistedResults.map(user => user.id));
-        const usersToAdd = state.selectedResults.filter(user => !existingIds.has(user.id));
+        const isListed = whitelistMatcher(state.whitelistedResults);
+        const usersToAdd = state.selectedResults.filter(user => !isListed(user));
         whitelistedResults = [...state.whitelistedResults, ...usersToAdd];
         break;
       }
 
       case "whitelisted": {
-        const selectedIds = new Set(state.selectedResults.map(user => user.id));
-        whitelistedResults = state.whitelistedResults.filter(user => !selectedIds.has(user.id));
+        const isSelected = whitelistMatcher(state.selectedResults);
+        whitelistedResults = state.whitelistedResults.filter(user => !isSelected(user));
         break;
       }
 
@@ -254,19 +258,28 @@ export const Searching = ({
               alert(t(lang, "unfollowDisabledPartialScan"));
               return;
             }
-            if (!confirm(t(lang, "unfollowConfirm"))) {
+            // Private build: whitelisted accounts are never queued, and one run is capped.
+            const isListed = whitelistMatcher(state.whitelistedResults);
+            const queue = state.selectedResults.filter(u => !isListed(u)).slice(0, MAX_UNFOLLOWS_PER_RUN);
+            if (queue.length === 0) {
+              alert(t(lang, "selectAtLeastOneUser"));
               return;
+            }
+            const tm = clampTimings(timings);
+            const minutes = Math.ceil((queue.length * tm.timeBetweenUnfollows * 1.1 + Math.floor(queue.length / 5) * tm.timeToWaitAfterFiveUnfollows) / 60000);
+            if (!confirm(t(lang, "unfollowSafeConfirm", queue.length, MAX_UNFOLLOWS_PER_RUN, minutes))) {
+              return;
+            }
+            if (state.selectedResults.filter(u => !isListed(u)).length > MAX_UNFOLLOWS_PER_RUN) {
+              alert(t(lang, "unfollowCapped", MAX_UNFOLLOWS_PER_RUN));
             }
             setState(prevState => {
               if (prevState.status !== "scanning") {
                 return prevState;
               }
-              if (prevState.selectedResults.length === 0) {
-                alert(t(lang, "selectAtLeastOneUser"));
-                return prevState;
-              }
               const newState: State = {
                 ...prevState,
+                selectedResults: queue,
                 status: "unfollowing",
                 percentage: 0,
                 unfollowLog: [],
@@ -338,14 +351,14 @@ export const Searching = ({
                       let whitelistedResults: readonly UserNode[] = [];
                       switch (state.currentTab) {
                         case "non_whitelisted":
-                          whitelistedResults = state.whitelistedResults.some(result => result.id === user.id)
+                          whitelistedResults = whitelistMatcher(state.whitelistedResults)(user)
                             ? state.whitelistedResults
                             : [...state.whitelistedResults, user];
                           break;
 
                         case "whitelisted":
                           whitelistedResults = state.whitelistedResults.filter(
-                            result => result.id !== user.id,
+                            result => result.id !== user.id && normUsername(result.username) !== normUsername(user.username),
                           );
                           break;
 
@@ -373,7 +386,7 @@ export const Searching = ({
                     <a
                       className="fs-xlarge"
                       target="_blank"
-                      href={`/${user.username}`}
+                      href={profileHref(user.username)}
                       rel="noreferrer"
                     >
                       {user.username}

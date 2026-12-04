@@ -48,6 +48,7 @@ import { Timings } from "./model/timings";
 import { getBlockedUntil, loadCachedScanResults, loadTimings, loadWhitelist, saveCachedScanResults, saveTimings, saveWhitelist, setBlockedUntil } from "./utils/whitelist-manager";
 import { getInitialLanguage, Language, saveLanguage, t } from "./utils/i18n";
 import { localAvatar } from "./utils/avatar";
+import { clampTimings } from "./utils/safety";
 
 const LOCAL_PREVIEW_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 const isLocalPreview = LOCAL_PREVIEW_HOSTS.has(location.hostname);
@@ -128,16 +129,20 @@ function App() {
     show: false,
   });
 
-  const [timings, setTimings] = useState<Timings>(() => {
+  const [timings, setTimingsRaw] = useState<Timings>(() => {
     const storedTimings = loadTimings();
-    return {
+    return clampTimings({
       timeBetweenSearchCycles: storedTimings?.timeBetweenSearchCycles ?? DEFAULT_TIME_BETWEEN_SEARCH_CYCLES,
       timeToWaitAfterFiveSearchCycles: storedTimings?.timeToWaitAfterFiveSearchCycles ?? DEFAULT_TIME_TO_WAIT_AFTER_FIVE_SEARCH_CYCLES,
       timeBetweenUnfollows: storedTimings?.timeBetweenUnfollows ?? DEFAULT_TIME_BETWEEN_UNFOLLOWS,
       timeToWaitAfterFiveUnfollows: storedTimings?.timeToWaitAfterFiveUnfollows ?? DEFAULT_TIME_TO_WAIT_AFTER_FIVE_UNFOLLOWS,
       usersPerSearchCycle: storedTimings?.usersPerSearchCycle ?? DEFAULT_USERS_PER_SEARCH_CYCLE,
-    };
+    });
   });
+  // Private build: settings can never go below the safe minimums.
+  const setTimings = (next: Timings) => setTimingsRaw(clampTimings(next));
+  // Private build: Stop button for the unfollow queue.
+  const stopUnfollowRef = React.useRef(false);
 
   // Save timings whenever they change
   useEffect(() => {
@@ -779,8 +784,34 @@ function App() {
         return;
       }
 
+      stopUnfollowRef.current = false;
+      const viewerAtStart = getCookie("ds_user_id");
+      // Sleeps in short steps so Stop takes effect within half a second.
+      const pause = async (ms: number) => {
+        const end = Date.now() + ms;
+        while (Date.now() < end && !stopUnfollowRef.current) {
+          await sleep(Math.min(500, end - Date.now()));
+        }
+      };
+      const shouldStop = (): boolean => {
+        if (stopUnfollowRef.current) {
+          setState(prevState => (prevState.status === "unfollowing" ? { ...prevState, aborted: "stopped" } : prevState));
+          return true;
+        }
+        if (getCookie("ds_user_id") !== viewerAtStart) {
+          setState(prevState => (prevState.status === "unfollowing" ? { ...prevState, aborted: "accountChanged" } : prevState));
+          return true;
+        }
+        return false;
+      };
+
       let counter = 0;
       for (const user of state.selectedResults) {
+        if (shouldStop()) {
+          setToast({ show: false });
+          break;
+        }
+        const tm = clampTimings(timingsRef.current);
         counter += 1;
         // Fix: Changed from Math.floor to Math.round to ensure progress reaches 100%
         // Math.floor would leave progress at 99% when near completion
@@ -841,14 +872,14 @@ function App() {
         if (user === state.selectedResults[state.selectedResults.length - 1]) {
           break;
         }
-        await sleep(Math.floor(Math.random() * (timingsRef.current.timeBetweenUnfollows * 1.2 - timingsRef.current.timeBetweenUnfollows)) + timingsRef.current.timeBetweenUnfollows);
+        await pause(Math.floor(Math.random() * (tm.timeBetweenUnfollows * 0.2)) + tm.timeBetweenUnfollows);
 
         if (counter % 5 === 0) {
           setToast({
             show: true,
-            text: t(langRef.current, "sleepingSafety", `${Math.round(timingsRef.current.timeToWaitAfterFiveUnfollows / 60000)}m`),
+            text: t(langRef.current, "sleepingSafety", `${Math.round(tm.timeToWaitAfterFiveUnfollows / 60000)}m`),
           });
-          await sleep(timingsRef.current.timeToWaitAfterFiveUnfollows);
+          await pause(tm.timeToWaitAfterFiveUnfollows);
         }
         setToast({ show: false });
       }
@@ -875,6 +906,7 @@ function App() {
         UserCheckIcon={UserCheckIcon}
         UserUncheckIcon={UserUncheckIcon}
         lang={lang}
+        timings={timings}
       ></Searching>;
       break;
     }
@@ -884,6 +916,7 @@ function App() {
         state={state}
         handleUnfollowFilter={handleUnfollowFilter}
         lang={lang}
+        onStop={() => { stopUnfollowRef.current = true; }}
       ></Unfollowing>;
       break;
 

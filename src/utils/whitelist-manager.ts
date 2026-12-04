@@ -1,3 +1,4 @@
+import { sanitizeImportedUsers } from "./safety";
 import { UserNode } from "../model/user";
 import { Timings } from "../model/timings";
 import { WHITELISTED_RESULTS_STORAGE_KEY, TIMINGS_STORAGE_KEY, LAST_SCAN_RESULTS_STORAGE_KEY, LAST_SCAN_TIMESTAMP_STORAGE_KEY, BLOCKED_UNTIL_STORAGE_KEY } from "../constants/constants";
@@ -55,7 +56,12 @@ export const importWhitelist = (
         return;
       }
       
-      onSuccess(importedUsers);
+      const clean = sanitizeImportedUsers(importedUsers);
+      if (clean.length === 0) {
+        onError(t(lang, "invalidWhitelistUsers"));
+        return;
+      }
+      onSuccess(clean);
     } catch (error) {
       onError(t(lang, "failedToParseWhitelist", error instanceof Error ? error.message : t(lang, "unknownError")));
     }

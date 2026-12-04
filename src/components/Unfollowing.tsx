@@ -2,11 +2,13 @@ import React from "react";
 import { getUnfollowLogForDisplay } from "../utils/utils";
 import { State } from "../model/state";
 import { Language, t } from "../utils/i18n";
+import { profileHref } from "../utils/safety";
 
 interface UnfollowingProps {
   state: State;
   handleUnfollowFilter: (e: React.ChangeEvent<HTMLInputElement>) => void;
   lang: Language;
+  onStop: () => void;
 }
 
 export const Unfollowing = (
@@ -14,6 +16,7 @@ export const Unfollowing = (
     state,
     handleUnfollowFilter,
     lang,
+    onStop,
   }: UnfollowingProps) => {
 
   if (state.status !== "unfollowing") {
@@ -27,6 +30,9 @@ export const Unfollowing = (
           <span>{t(lang, "unfollowQueue")}</span>
           <strong>{state.percentage}%</strong>
         </div>
+        {!state.aborted && state.unfollowLog.length < state.selectedResults.length && (
+          <button className="button-stop" onClick={onStop}>■ {t(lang, "stopUnfollowing")}</button>
+        )}
         <menu className="flex column grow m-clear p-clear">
           <p>{t(lang, "filters")}</p>
           <label className="badge m-small">
@@ -52,7 +58,12 @@ export const Unfollowing = (
       <article className="unfollow-log-container">
         {state.aborted && (
           <div className="fs-large p-medium clr-red" role="alert">
-            {t(lang, state.aborted === "sessionMissing" ? "sessionTokenMissing" : "actionBlockedWarning")}
+            {t(lang, {
+              sessionMissing: "sessionTokenMissing",
+              blocked: "actionBlockedWarning",
+              stopped: "unfollowStopped",
+              accountChanged: "unfollowAccountChanged",
+            }[state.aborted] as "sessionTokenMissing")}
           </div>
         )}
         {state.unfollowLog.length === state.selectedResults.length && (
@@ -70,7 +81,7 @@ export const Unfollowing = (
                 <a
                   className="clr-inherit"
                   target="_blank"
-                  href={`/${entry.user.username}`}
+                  href={profileHref(entry.user.username)}
                   rel="noreferrer"
                 >
                   &nbsp;{entry.user.username}

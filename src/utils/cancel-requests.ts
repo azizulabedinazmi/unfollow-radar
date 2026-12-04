@@ -1,3 +1,4 @@
+import { safeCsvCell } from "./safety";
 ﻿import { CancelRequest, CancelStatus } from "../model/cancel-request";
 import { CANCEL_WHITELIST_STORAGE_KEY } from "../constants/constants";
 import { Language, t } from "./i18n";
@@ -613,7 +614,7 @@ export function exportCancelCSV(rows: readonly CancelExportRow[]): void {
     "followed_by_viewer", "follows_viewer", "requested_by_viewer",
     "status", "whitelisted", "requested_at",
   ];
-  const esc = (v: unknown) => `"${String(v).replace(/\r?\n/g, " ").replace(/"/g, '""')}"`;
+  const esc = safeCsvCell; // private build: guards against spreadsheet formula injection
   const lines = rows.map(r =>
     [r.id, r.username, r.full_name, r.profile_pic_url, r.is_private, r.is_verified,
       r.followed_by_viewer, r.follows_viewer, r.requested_by_viewer,

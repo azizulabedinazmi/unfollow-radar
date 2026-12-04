@@ -1,0 +1,136 @@
+// Private build theme: "Unfollow Radar". Loaded last, so it overrides the original look.
+// Only colors, fonts and surfaces change; layout and behaviour stay the same.
+
+html .iu {
+  --surface: #0d1222;
+  --surface-raised: #121a30;
+  --surface-soft: #18223d;
+  --text: #e8ecf8;
+  --muted: #8f9bbd;
+  --line: rgba(140, 170, 255, 0.14);
+  --amber: #5ee7ff;   // the original accent, now radar cyan
+  --cyan: #8b7bff;    // secondary accent, now violet
+  --rose: #ff5c7a;
+  --green: #4ade9b;
+  --glow: 0 0 0 1px rgba(94, 231, 255, 0.25), 0 10px 40px rgba(94, 231, 255, 0.12);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(94, 231, 255, 0.14), transparent 30rem),
+    radial-gradient(circle at 88% 8%, rgba(139, 123, 255, 0.16), transparent 32rem),
+    repeating-radial-gradient(circle at 50% 120%, rgba(94, 231, 255, 0.035) 0 1px, transparent 1px 90px),
+    linear-gradient(160deg, #070a14 0%, #0b1020 55%, #080b16 100%);
+}
+
+// One clean font everywhere (the original mixed in Georgia serif headings).
+html .iu,
+html .iu * {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif !important;
+}
+html .iu code,
+html .iu pre,
+html .iu .mono {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace !important;
+}
+
+html .iu .launch-copy h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  background: linear-gradient(120deg, #ffffff 10%, #5ee7ff 55%, #8b7bff 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html .iu .signal-card strong,
+html .iu .panel-heading strong {
+  font-weight: 800;
+}
+
+html .iu .app-header {
+  background: rgba(8, 12, 24, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(94, 231, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+html .iu .app-header .logo-text span:first-child {
+  color: var(--text);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+html .iu .app-header .logo-text span:last-child {
+  background: linear-gradient(90deg, #5ee7ff, #8b7bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+// Logo: slow radar sweep
+html .iu .radar-sweep {
+  transform-origin: 177px 177px;
+  animation: iu-radar-sweep 4s linear infinite;
+}
+@keyframes iu-radar-sweep {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .iu .radar-sweep { animation: none; }
+}
+
+// Panels and cards get a soft glass edge
+html .iu .app-sidebar,
+html .iu .result-item,
+html .iu .panel,
+html .iu .card {
+  border-color: var(--line);
+}
+html .iu .result-item:hover {
+  box-shadow: var(--glow);
+}
+
+html .iu ::selection {
+  background: rgba(94, 231, 255, 0.3);
+}
+
+// Primary actions: gradient instead of flat amber
+html .iu button.unfollow,
+html .iu .button-primary,
+html .iu .run-scan {
+  background: linear-gradient(135deg, #5ee7ff 0%, #8b7bff 100%);
+  color: #061022;
+  border: 0;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(94, 231, 255, 0.22);
+}
+html .iu button.unfollow:hover:not(:disabled),
+html .iu .button-primary:hover:not(:disabled),
+html .iu .run-scan:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+// Private build: Stop button for the unfollow queue
+html .iu .button-stop {
+  margin: 0.75rem 0;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 92, 122, 0.5);
+  background: rgba(255, 92, 122, 0.12);
+  color: #ffb3c1;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+html .iu .button-stop:hover {
+  background: rgba(255, 92, 122, 0.24);
+}
+
+// Thin, themed scrollbars
+html .iu * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(94, 231, 255, 0.35) transparent;
+}
