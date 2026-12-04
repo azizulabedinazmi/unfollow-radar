@@ -33,3 +33,10 @@ minifiedCode = minifiedCode
 
 const parsedReadme = replaceRange(indexData, replaceStartIndex, replaceEndIndex, minifiedCode);
 fs.writeFileSync(indexPath, parsedReadme);
+// Ready-to-paste copy of the same code, committed with the repo, so running the
+// tool never needs Node or npm: open this file, copy all, paste in the console.
+const path = require('path');
+fs.writeFileSync(
+  path.join(path.dirname(indexPath), '..', 'unfollow-radar.console.js'),
+  fs.readFileSync(minifiedCodePath, { encoding: 'utf8', flag: 'r' }),
+);

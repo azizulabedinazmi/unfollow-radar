@@ -333,6 +333,30 @@ export async function isStillFollowing(user: { readonly id: string; readonly use
   }
 }
 
+// Deep check, step 1: searches the viewer's own followers list for one
+// account (one small request). Throws on failure so callers can retry.
+export async function searchViewerFollowers(viewerId: string, user: RawFriendshipUser): Promise<boolean> {
+  const { ids, username } = extractUserIdentities(user);
+  if (!username) {
+    return false;
+  }
+  const url = `https://www.instagram.com/api/v1/friendships/${viewerId}/followers/?count=12&query=${encodeURIComponent(username)}&search_surface=follow_list_page`;
+  const page = await fetchFriendshipsPageFromUrl(url);
+  return (page.users ?? []).some(u => {
+    const found = extractUserIdentities(u);
+    return found.username === username || found.ids.some(id => ids.includes(id));
+  });
+}
+
+// Deep check, step 2 (only for accounts step 1 did not find): reads the first
+// page of the account's own following list. Instagram lists the viewer at the
+// top of it when the account follows the viewer. Throws on failure.
+export async function viewerOnTheirFollowing(viewerId: string, user: RawFriendshipUser): Promise<boolean> {
+  const { ids } = extractUserIdentities(user);
+  const page = await fetchFriendshipsPage('following', undefined, 12, ids[0]);
+  return (page.users ?? []).some(u => extractUserIdentities(u).ids.includes(viewerId));
+}
+
 // Unfollows the way instagram.com's own Unfollow button does (Oct 2026):
 // POST /api/v1/friendships/destroy/<id>/ with the same headers and form body
 // the web client sends. It only counts once Instagram confirms the follow is

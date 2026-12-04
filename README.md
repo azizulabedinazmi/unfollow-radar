@@ -12,27 +12,39 @@
 
 ---
 
-## ⚡ Quick start (Windows)
+## ⚡ Quick start: no npm needed
 
-You need [Node.js](https://nodejs.org) 18 or newer, installed once.
+The ready-built code is in this repo. You only need npm if you change the source.
 
-**Double-click `Start Unfollow Radar.cmd`**, or run this in the project folder:
+1. Get the latest copy: `git pull` in your clone, or download the repo as a ZIP.
+2. Open **`public/index.html`** in your browser (double-click it) and press **Copy code**.
+   Or open **`unfollow-radar.console.js`** in any text editor and copy all of it. It is the same code.
+3. Open **instagram.com** and log in.
+4. Press `Ctrl + Shift + J` to open the console. If Chrome asks, type `allow pasting` first.
+5. Paste and press `Enter`.
+6. Press **Run Scan**. Review the list, whitelist anyone you want to keep (click their picture), then unfollow the ones you pick.
+
+Prefer a bookmark? Drag **★ Drag to bookmarks bar** from the copy page to your bookmarks bar, then click it on instagram.com.
+
+### Rebuild it yourself (optional)
+
+Only needed after you edit `src/`, or if you want to prove the committed code matches the source. You need [Node.js](https://nodejs.org) 18 or newer. Double-click **`Start Unfollow Radar.cmd`**, or run:
 
 ```powershell
 npm start
 ```
 
-The first time, this installs the exact locked build tools. Every time, it builds the script, prints its **SHA-256** and opens the copy page.
+It builds the script, prints its **SHA-256**, refreshes both files above and opens the copy page. A SHA-256 that matches the one on the page means the code you paste is exactly the code built from this source.
 
-Then:
+## 🎯 How the scan works: following first
 
-1. On the copy page, check that the SHA-256 matches the one in your terminal, and press **Copy code**.
-2. Open **instagram.com** and log in.
-3. Press `Ctrl + Shift + J` to open the console. If Chrome asks, type `allow pasting` first.
-4. Paste and press `Enter`.
-5. Press **Run Scan**. Review the list, whitelist anyone you want to keep (click their picture), then unfollow the ones you pick.
+The scan walks **only the accounts you follow** and checks each one on its own. It never downloads your whole followers list, so the time depends on how many accounts you follow, not on how many followers you have.
 
-Prefer a bookmark? Drag **★ Drag to bookmarks bar** from the copy page to your bookmarks bar, then click it on instagram.com.
+For each account you follow:
+1. It searches your followers list for that account (one small request).
+2. If it isn't found, it double-checks the account's own following list, where Instagram lists you first if it follows you.
+
+An account is listed as a non-follower only when both checks say no. Results appear live while the scan runs. Expect about 2 to 3 seconds per account you follow, plus a safety pause every 15 requests. Rate limits (HTTP 429) pause and retry automatically.
 
 ## 🛡️ Safety rails (added in this build)
 
@@ -63,9 +75,9 @@ After each build you can confirm it yourself. The only web address the script ta
 Select-String -Path dist/dist.js -Pattern 'https?://[a-zA-Z0-9.-]+' -AllMatches | ForEach-Object { $_.Matches.Value } | Sort-Object -Unique
 ```
 
-## ✨ Features (same as the original)
+## ✨ Features
 
-- Scan your followers and following and list who doesn't follow back, live as it loads
+- Following-first deep scan: checks each account you follow, live as it goes
 - Filters: verified, private, no profile picture; search; pages
 - Whitelist with export, import, paste and clear
 - Instant reload of your last scan from a local cache
@@ -84,6 +96,7 @@ Select-String -Path dist/dist.js -Pattern 'https?://[a-zA-Z0-9.-]+' -AllMatches 
 | Command | What it does |
 |---|---|
 | `npm start` | Install (first time), build, open the copy page |
+| *(none)* | Just open `public/index.html` or `unfollow-radar.console.js` |
 | `npm run build` | Build `dist/dist.js` and embed it in `public/index.html` |
 | `npm run build-dev` | The original live-reload dev server |
 

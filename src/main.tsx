@@ -15,27 +15,24 @@ import {
   DEFAULT_TIME_TO_WAIT_AFTER_FIVE_UNFOLLOWS,
   DEFAULT_USERS_PER_SEARCH_CYCLE,
   BLOCKED_COOLDOWN_MS,
-  FOLLOWERS_PAGE_SAFETY_LIMIT,
   FOLLOWING_PAGE_SAFETY_LIMIT,
   CHECKS_BEFORE_LONG_SLEEP,
   INSTAGRAM_HOSTNAME,
   RATE_LIMIT_COOLDOWN_SECONDS,
 } from "./constants/constants";
 import {
-  addFollowerToIndex,
   assertUnreachable,
-  createFollowerIndex,
   deduplicateUsersById,
   fetchFriendshipsPage,
   FriendshipsListKind,
-  FriendshipsPage,
   getCookie,
   getCurrentPageUnfollowers,
   getUsersForDisplay,
   InstagramApiError,
-  isUserInFollowerIndex,
   RawFriendshipUser,
   rawFriendshipUserToUserNode,
+  searchViewerFollowers,
+  viewerOnTheirFollowing,
   sleep,
   unfollowUser,
 } from "./utils/utils";
@@ -455,26 +452,22 @@ function App() {
       }
     };
 
-    // Fetches one page, retrying with backoff on rate limits / network errors.
-    // `blocked` is true when retries were exhausted for such a transient error
-    // (the scan should stop); false means a different, non-retryable error
-    // (e.g. 404 / unavailable account), which callers may choose to skip.
-    type PageResult =
-      | { readonly ok: true; readonly page: FriendshipsPage }
+    // Runs one Instagram request, retrying with backoff on rate limits /
+    // network errors. `blocked` is true when retries were exhausted for such a
+    // transient error (the scan should stop); false means a different,
+    // non-retryable error (e.g. 404 / unavailable account) that callers may skip.
+    type RequestResult<T> =
+      | { readonly ok: true; readonly value: T }
       | { readonly ok: false; readonly blocked: boolean };
 
-    const fetchPageWithRetry = async (
-      kind: FriendshipsListKind,
-      maxId?: string,
-      count?: number,
-    ): Promise<PageResult> => {
+    const withRetry = async <T,>(label: string, request: () => Promise<T>): Promise<RequestResult<T>> => {
       let retries = 0;
       const maxRetries = 3;
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       while (true) {
         checkScanAccount();
         try {
-          return { ok: true, page: await fetchFriendshipsPage(kind, maxId, count, viewerId) };
+          return { ok: true, value: await request() };
         } catch (e: any) {
           checkScanAccount();
           const status = e?.status;
@@ -503,7 +496,7 @@ function App() {
             setToast({ show: false });
             continue;
           }
-          console.error(`${kind} request failed:`, e);
+          console.error(`${label} request failed (HTTP ${status ?? "?"})`);
           if (isRateLimitOrSoftBlock) {
             // Remember the 429 so the next scan/unfollow does not walk straight back into it.
             setBlockedUntil(Date.now() + BLOCKED_COOLDOWN_MS);
@@ -555,13 +548,16 @@ function App() {
 
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       while (true) {
-        const result = await fetchPageWithRetry(kind, maxId, timingsRef.current.usersPerSearchCycle);
+        const cursor = maxId;
+        const result = await withRetry(kind, () =>
+          fetchFriendshipsPage(kind, cursor, timingsRef.current.usersPerSearchCycle, viewerId),
+        );
         checkScanAccount();
         if (!result.ok) {
           console.error(`Stopping ${kind} scan early.`);
           return false;
         }
-        const page = result.page;
+        const page = result.value;
         const pageUsers = page.users ?? [];
 
         if (!(await onPageUsers(pageUsers))) {
@@ -590,103 +586,73 @@ function App() {
     };
 
     const scan = async () => {
-      // Phase 1: Retrieve and index all of the viewer's followers.
-      // We dual-index by ID and normalized lowercase username to guarantee zero false positives.
-      const followerIndex = createFollowerIndex();
-      let followersCount = 0;
-
-      const indexFollowersPage = async (pageUsers: readonly RawFriendshipUser[]): Promise<boolean> => {
-        for (const user of pageUsers) {
-          addFollowerToIndex(followerIndex, user);
-          followersCount++;
-        }
-
-        const followersProgress = Math.min(49, Math.round(50 * (1 - 1 / (1 + followersCount / 150))));
-        setState(prevState =>
-          prevState.status === "scanning"
-            ? {
-                ...prevState,
-                percentage: followersProgress,
-                totalScanned: followersCount,
-              }
-            : prevState,
-        );
-
-        setToast({
-          show: true,
-          text: t(langRef.current, "indexingFollowersProgress", followersCount),
-        });
-
-        return true;
-      };
-
-      const followersCompleted = await fetchList(
-        "followers",
-        FOLLOWERS_PAGE_SAFETY_LIMIT,
-        indexFollowersPage,
-      );
-      checkScanAccount();
-
-      if (!followersCompleted) {
-        // If followers list could not be fully loaded, aborting is mandatory.
-        // Proceeding with an incomplete follower index would cause true followers
-        // to be falsely flagged as unfollowers.
-        setState(prevState =>
-          prevState.status === "scanning"
-            ? { ...prevState, isScanningActive: false, scanIncomplete: true }
-            : prevState,
-        );
-        setToast({
-          show: true,
-          text: t(langRef.current, "scanFailedFollowers"),
-        });
-        return;
-      }
-
-      // Mark Phase 1 complete at 50%
-      setState(prevState =>
-        prevState.status === "scanning"
-          ? { ...prevState, percentage: 50 }
-          : prevState,
-      );
-
-      // Phase 2: Walk the viewer's following list and check each against the follower index.
-      // Accounts not in the index genuinely do not follow back and are progressively streamed to UI.
+      // Following-first deep scan: walk only the accounts YOU follow and check
+      // each one on its own, so the time depends on your following count, not
+      // on how many followers you have.
+      //   1. Search your followers list for the account (one small request).
+      //   2. Not found? Double-check by reading the first page of the account's
+      //      own following list, where Instagram lists you first if it follows you.
+      // An account is listed as a non-follower only when both checks say no.
       const nonFollowers: UserNode[] = [];
       const seenNonFollowerIds = new Set<string>();
       let checkedCount = 0;
+      let interrupted = false;
 
       const checkFollowingPage = async (pageUsers: readonly RawFriendshipUser[]): Promise<boolean> => {
-        const nonFollowersBatch: UserNode[] = [];
-
         for (const user of pageUsers) {
-          const followsViewer = isUserInFollowerIndex(followerIndex, user);
-          if (!followsViewer) {
-            nonFollowersBatch.push(rawFriendshipUserToUserNode(user, false));
+          const label = `@${user.username}`;
+          const search = await withRetry(label, () => searchViewerFollowers(viewerId, user));
+          if (!search.ok && search.blocked) {
+            interrupted = true;
+            return false;
           }
+          let followsViewer = search.ok && search.value;
+
+          if (!followsViewer) {
+            await paceRequest();
+            const second = await withRetry(label, () => viewerOnTheirFollowing(viewerId, user));
+            if (!second.ok && second.blocked) {
+              interrupted = true;
+              return false;
+            }
+            if (second.ok) {
+              followsViewer = second.value;
+            } else if (!search.ok) {
+              // Neither check could run (e.g. unavailable account): leave it
+              // unverified rather than guess.
+              followsViewer = true;
+            }
+          }
+
+          if (!followsViewer) {
+            const batch = deduplicateUsersById([rawFriendshipUserToUserNode(user, false)], seenNonFollowerIds);
+            if (batch.length > 0) {
+              nonFollowers.push(...batch);
+              setState(prevState =>
+                prevState.status === "scanning"
+                  ? { ...prevState, results: [...prevState.results, ...batch] }
+                  : prevState,
+              );
+            }
+          }
+
           checkedCount++;
+          setState(prevState =>
+            prevState.status === "scanning"
+              ? {
+                  ...prevState,
+                  totalScanned: checkedCount,
+                  percentage: Math.min(99, Math.round(100 * (1 - 1 / (1 + checkedCount / 150)))),
+                }
+              : prevState,
+          );
+          setToast({
+            show: true,
+            text: t(langRef.current, "scanningFollowingProgress", checkedCount),
+          });
+
+          await paceRequest();
         }
-
-        const newNonFollowersBatch = deduplicateUsersById(nonFollowersBatch, seenNonFollowerIds);
-        nonFollowers.push(...newNonFollowersBatch);
-        const followingProgress = Math.min(99, 50 + Math.round(50 * (1 - 1 / (1 + checkedCount / 150))));
-
-        setState(prevState =>
-          prevState.status === "scanning"
-            ? {
-                ...prevState,
-                results: newNonFollowersBatch.length > 0 ? [...prevState.results, ...newNonFollowersBatch] : prevState.results,
-                totalScanned: checkedCount,
-                percentage: followingProgress,
-              }
-            : prevState,
-        );
-
-        setToast({
-          show: true,
-          text: t(langRef.current, "scanningFollowingProgress", checkedCount),
-        });
-
         return true;
       };
 
@@ -708,7 +674,7 @@ function App() {
         return;
       }
 
-      const scanIsComplete = followingCompleted;
+      const scanIsComplete = followingCompleted && !interrupted;
 
       if (scanIsComplete || nonFollowers.length > 0) {
         saveCachedScanResults(nonFollowers, viewerId);

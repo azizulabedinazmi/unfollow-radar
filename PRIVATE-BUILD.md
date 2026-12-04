@@ -11,6 +11,10 @@ Unfollow Radar is my own copy of [davidarroyo1234/InstagramUnfollowers](https://
 - `scripts/update-index.js`: prints that SHA-256 when building.
 - `.github/workflows/build_and_deploy_pages.yaml`: `npm ci --ignore-scripts`, manual runs only, no stored credentials. The PR-protection workflow was removed.
 
+**Scan** (`src/main.tsx`, `src/utils/utils.ts`)
+- Following-first deep scan replaces the original's full followers index. Each followed account is checked with `searchViewerFollowers` (a search of your followers list), then `viewerOnTheirFollowing` (the first page of its own following list) if the search misses. The original downloaded every follower first, which takes very long on big accounts.
+- `scripts/update-index.js` also writes `unfollow-radar.console.js`, the ready-to-paste code, so running the tool needs no npm.
+
 **Safety** (`src/utils/safety.ts`, used from `main.tsx`, `Searching.tsx`, `Unfollowing.tsx`, `utils.ts`, `whitelist-manager.ts`, `cancel-requests.ts`)
 - `clampTimings`: pause floors, applied on load, on every settings change and inside the unfollow loop.
 - `MAX_UNFOLLOWS_PER_RUN = 100`, with a confirm prompt that shows the count and an estimated time.
