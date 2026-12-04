@@ -1,0 +1,87 @@
+# 📱 Instagram Unfollowers (my private build)
+
+> **Private build.** Built and run by me, with no third-party requests. See [PRIVATE-BUILD.md](PRIVATE-BUILD.md) for what changed and how to build it.
+
+[![Maintenance](https://img.shields.io/maintenance/yes/2026)](https://github.com/davidarroyo1234/InstagramUnfollowers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+A nifty tool that lets you see who doesn't follow you back on Instagram.  
+<u>Browser-based and requires no downloads or installations!</u>
+
+> ⚡ **Live Streaming & Fast Cache:** Accounts now appear dynamically on screen in real time as batches are fetched from Instagram. In addition, completed scans are cached locally so you can reload your audit instantly (0ms) without making unnecessary API calls!
+
+## 🖥️ Desktop Usage
+
+1. Build it (`npm ci --ignore-scripts`, then `npm run build`) and open your own copy page: `public/index.html` (see [PRIVATE-BUILD.md](PRIVATE-BUILD.md)). Check that its SHA-256 matches the one your build printed.
+2. Press the COPY button to copy the code:
+   <br/><img src="./assets/copy_code.png" alt="Copy code button" />
+3. Go to the Instagram website and log in to your account.
+4. Open the developer console:
+   - Windows / Linux: `Ctrl + Shift + J`
+   - Mac OS: `⌘ + ⌥ + I`
+5. Paste the code into the console and press `Enter`. You'll see this interface:
+   <br/><img src="./assets/initial.png" alt="Initial screen" />
+6. Click **"Run Scan"** to start scanning (or **"⚡ Load previous scan"** to open your saved results instantly).
+7. As scanning runs, accounts appear live on screen, and follow-back status updates automatically:
+   <br/><img src="./assets/results.png" alt="Results screen" />
+8. 🤍 **Whitelist users** by clicking their profile image.
+9. 🌐 **Switch language** anytime between English, Spanish and Turkish using the `🌐 EN / ES / TR` button in the top bar.
+10. 💾 **Manage your whitelist** via Settings:
+    - Export: Save your whitelist as a JSON backup file
+    - Import: Restore or merge whitelisted users from a file
+    - Paste: Bulk-paste usernames directly into your protected whitelist
+    - Clear: Remove all users from whitelist
+    <br/><img src="./assets/settings_whitelist.png" alt="Settings screen" />
+11. ✅ **Select users** to unfollow using the checkboxes.
+12. ⚙️ **Customize script timings and language** via the "Settings" button:
+    <br/><img src="./assets/settings.png" alt="Settings screen" />
+
+## 📭 Manage Pending Follow Requests
+
+1. Export `pending_follow_requests.json` from your Instagram data export (`connections/followers_and_following`)
+2. Drop it on the "Manage pending requests" area next to RUN
+3. Scan and select which requests to manage
+4. Optional: in the "Whitelisted" tab, select pending accounts and use ♻️ **Recycle** to cancel each request and send it again
+
+   <br/><img src="./assets/pending_requests.png" alt="Pending requests screen" />
+
+## 📱 Mobile Usage
+
+For Android users who want to use it on mobile:
+1. Download the latest version of [Eruda Android Browser](https://github.com/liriliri/eruda-android/releases/)
+2. Open Instagram web through the Eruda browser
+3. Follow the same steps as desktop (the console will be automatically available when clicking the Eruda icon)
+
+## ✨ Features
+
+- 🔍 **Scan & Detect**: Accurately identifies users who don't follow you back.
+- ⚡ **Live Progressive Streaming**: Accounts stream dynamically onto your screen as each batch arrives, eliminating blank waiting screens on large accounts.
+- ⚡ **Instant Local Cache (0ms load)**: Re-open and review previously completed audits instantly without re-scraping from scratch.
+- 🌐 **Trilingual (EN / ES / TR)**: Native English, Spanish and Turkish support with instant switching.
+- 🛡️ **Anti-Ban & Session Protection**: Uses full Instagram Web headers (`X-ASBD-ID`, `X-CSRFToken`, `XMLHttpRequest`) to prevent forced logouts and suspicious activity flags.
+- 🛡️ **Action-Block Guard**: Double-checks unfollow API responses to prevent ghost unfollows; halts the queue automatically if Instagram returns `feedback_required` to protect your account.
+- ⏳ **Smart Rate-Limit & Soft-Block Backoff**: Automatically pauses and retries if Instagram returns HTTP 429 or HTTP 400 (`feedback_required`) with exponential cooldowns instead of failing.
+- ⚠️ **Wrong-Detect Guard**: Expanded page limits supporting accounts with tens of thousands of followers, with safe lock preventing accidental unfollows if a scan is interrupted.
+- 🤍 **Persistent & Bulk Whitelist**: Protect specific accounts with local persistence, JSON export/import, and direct username list pasting.
+- 📭 **Pending Requests Manager**: Upload `pending_follow_requests.json` from your Instagram data export to review the follow requests you sent and cancel the pending ones.
+- ⚙️ **Customizable Timings**: Control request pacing to match your account safety preferences.
+- 🎨 **Apple-inspired UI**: Clean, responsive, and minimalist interface.
+- 🔒 **100% Client-Side Privacy**: All data is processed locally in your browser. No credentials or data are sent to external servers.
+
+## 🛠️ Development
+
+- Node version: Node 16+ / Node 18+ / Node 20+
+- Install dependencies: `npm ci --ignore-scripts`
+- Build: `npm run build`
+- Dev server with live reload: `npm run build-dev`
+- `public/index.html` is regenerated by `npm run build`; don't edit the embedded script by hand.
+
+---
+
+## ⚖️ Legal & License
+
+**Disclaimer:** This tool is not affiliated, associated, authorized, endorsed by, or officially connected with Instagram.
+
+⚠️ **Use at your own risk!**
+
+📜 Licensed under the [MIT License](LICENSE)
