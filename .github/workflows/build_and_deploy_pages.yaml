@@ -1,11 +1,10 @@
-name: Build and publish the page
-# Builds from source on GitHub's servers and publishes public/ to GitHub Pages.
-# Runs on every push to main that changes the tool, or when you press "Run workflow".
+name: Build and publish the page (manual)
+# Optional: builds from source on GitHub's servers and publishes public/ to Pages.
+# Manual only. The site is normally published with `npm run publish-page`, which
+# pushes the built page to the gh-pages branch. To use this workflow instead,
+# set Settings -> Pages -> Source to "GitHub Actions" (Actions minutes required).
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', 'webpack.config.js', '.github/workflows/**']
 
 concurrency:
   group: "pages"

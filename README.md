@@ -18,7 +18,7 @@
 
 **👉 [https://azizulabedinazmi.github.io/unfollow-radar/](https://azizulabedinazmi.github.io/unfollow-radar/)**
 
-Nothing to install. The page is built from this repo's source by GitHub Actions on every change.
+Nothing to install. The page is built from this repo's source; the SHA-256 it shows matches `npm run build`.
 
 1. Open the page and press **Copy code**.
 2. Open **instagram.com** and log in.
@@ -119,6 +119,7 @@ Select-String -Path dist/dist.js -Pattern 'https?://[a-zA-Z0-9.-]+' -AllMatches 
 | Command | What it does |
 |---|---|
 | `npm start` | Install (first time), build, open the copy page |
+| `npm run publish-page` | Build and publish the page to GitHub Pages |
 | *(none)* | Just open `public/index.html` or `unfollow-radar.console.js` |
 | `npm run build` | Build `dist/dist.js` and embed it in `public/index.html` |
 | `npm run build-dev` | The original live-reload dev server |

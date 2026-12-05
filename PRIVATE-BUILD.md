@@ -32,11 +32,19 @@ Unfollow Radar is my own copy of [davidarroyo1234/InstagramUnfollowers](https://
 
 ## The hosted page
 
-Live at **https://azizulabedinazmi.github.io/unfollow-radar/**, served by GitHub Pages from this public repo.
+Live at **https://azizulabedinazmi.github.io/unfollow-radar/**, served by GitHub Pages from the `gh-pages` branch. That branch holds only the built `index.html`.
 
-- `.github/workflows/build_and_deploy_pages.yaml` builds from source with `npm ci --ignore-scripts` and publishes `public/` on every push to `main` that touches the tool (or **Actions → "Build and publish the page" → Run workflow**).
-- The page shows the SHA-256 of the code it copies. It matches what `npm run build` prints locally for the same commit, so you can check the site serves exactly this source.
+To publish a new version after changing the tool:
+
+```powershell
+npm run publish-page
+```
+
+It refuses to publish uncommitted changes, rebuilds, checks the build matches the committed files, then pushes the page to `gh-pages`. It is live about a minute later.
+
+- The page shows the SHA-256 of the code it copies. It matches what `npm run build` prints for the same commit, so you can check that the site serves exactly this source.
 - The page holds only the tool's code. It loads nothing from outside (strict CSP) and never sees your Instagram data.
+- `.github/workflows/build_and_deploy_pages.yaml` is an optional, manual alternative that builds on GitHub's servers. It needs working GitHub Actions billing and Pages source set to "GitHub Actions".
 
 ## Pull in updates from the original safely
 
