@@ -1,7 +1,11 @@
-name: Build and publish my private copy (manual only)
-# Runs only when YOU press "Run workflow" in the Actions tab. Nothing is published automatically.
+name: Build and publish the page
+# Builds from source on GitHub's servers and publishes public/ to GitHub Pages.
+# Runs on every push to main that changes the tool, or when you press "Run workflow".
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', 'package-lock.json', 'webpack.config.js', '.github/workflows/**']
 
 concurrency:
   group: "pages"

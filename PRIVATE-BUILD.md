@@ -1,4 +1,4 @@
-# Private build: details
+# Build details
 
 Unfollow Radar is my own copy of [davidarroyo1234/InstagramUnfollowers](https://github.com/davidarroyo1234/InstagramUnfollowers) (MIT, see `LICENSE`), based on commit `cf9aeb4`. The README covers everyday use. This page covers what changed, where, and how to keep it that way.
 
@@ -30,13 +30,13 @@ Unfollow Radar is my own copy of [davidarroyo1234/InstagramUnfollowers](https://
 **Running**
 - `npm start` (`scripts/start.js`) and `Start Unfollow Radar.cmd`.
 
-## Optional: host the copy page
+## The hosted page
 
-You don't need to host it: `npm start` opens the page from your disk. If you want a URL:
+Live at **https://azizulabedinazmi.github.io/unfollow-radar/**, served by GitHub Pages from this public repo.
 
-- GitHub Pages on a **private** repo needs a paid GitHub plan, and the Pages site itself is **public**. That's harmless, because it holds only the tool's code, not your data, but it isn't private.
-- To turn it on: **Settings → Pages → Source: GitHub Actions**, then **Actions → "Build and publish my private copy" → Run workflow**.
-- Compare the SHA-256 shown on the hosted page with your local build. A different value means it isn't your code.
+- `.github/workflows/build_and_deploy_pages.yaml` builds from source with `npm ci --ignore-scripts` and publishes `public/` on every push to `main` that touches the tool (or **Actions → "Build and publish the page" → Run workflow**).
+- The page shows the SHA-256 of the code it copies. It matches what `npm run build` prints locally for the same commit, so you can check the site serves exactly this source.
+- The page holds only the tool's code. It loads nothing from outside (strict CSP) and never sees your Instagram data.
 
 ## Pull in updates from the original safely
 

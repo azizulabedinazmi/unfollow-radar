@@ -6,25 +6,48 @@
 
 **See who doesn't follow you back on Instagram. Built by you, run by you, with nothing leaving your browser.**
 
-`0 third-party requests` · `self-built` · `stop button` · `safe pacing` · `MIT`
+`0 third-party requests` · `following-first scan` · `stop button` · `safe pacing` · `MIT`
+
+### [▶ Open Unfollow Radar](https://azizulabedinazmi.github.io/unfollow-radar/)
 
 </div>
 
 ---
 
-## ⚡ Quick start: no npm needed
+## ⚡ Quick start: open the page
 
-The ready-built code is in this repo. You only need npm if you change the source.
+**👉 [https://azizulabedinazmi.github.io/unfollow-radar/](https://azizulabedinazmi.github.io/unfollow-radar/)**
 
-1. Get the latest copy: `git pull` in your clone, or download the repo as a ZIP.
-2. Open **`public/index.html`** in your browser (double-click it) and press **Copy code**.
-   Or open **`unfollow-radar.console.js`** in any text editor and copy all of it. It is the same code.
-3. Open **instagram.com** and log in.
-4. Press `Ctrl + Shift + J` to open the console. If Chrome asks, type `allow pasting` first.
-5. Paste and press `Enter`.
-6. Press **Run Scan**. Review the list, whitelist anyone you want to keep (click their picture), then unfollow the ones you pick.
+Nothing to install. The page is built from this repo's source by GitHub Actions on every change.
 
-Prefer a bookmark? Drag **★ Drag to bookmarks bar** from the copy page to your bookmarks bar, then click it on instagram.com.
+1. Open the page and press **Copy code**.
+2. Open **instagram.com** and log in.
+3. Press `Ctrl + Shift + J` to open the console. If Chrome asks, type `allow pasting` first.
+4. Paste and press `Enter`.
+5. Press **Run Scan**. Review the list, whitelist anyone you want to keep (click their picture), then unfollow the ones you pick.
+
+## ★ Save it as a bookmark (run in one click)
+
+Save it once, and from then on: open instagram.com and click the bookmark. No console, no pasting.
+
+**Option A: drag (computer)**
+1. Show your bookmarks bar: `Ctrl + Shift + B` (Mac: `⌘ + Shift + B`).
+2. On [the page](https://azizulabedinazmi.github.io/unfollow-radar/#save-bookmark), drag **★ Unfollow Radar** onto the bookmarks bar.
+
+**Option B: copy and paste**
+1. On [the page](https://azizulabedinazmi.github.io/unfollow-radar/#save-bookmark), press **Copy bookmark code**.
+2. Bookmark any page (`Ctrl + D`), then edit that bookmark (**More…** or **Edit**).
+3. Name it **Unfollow Radar**, paste into the **URL** field, and save.
+
+**To use it:** open instagram.com, log in, click **Unfollow Radar** in your bookmarks.
+
+Works in Chrome, Edge, Brave and Opera. Firefox limits how long a bookmark can be, so in Firefox use **Copy code** and the console. After the tool is updated, save the bookmark again to get the new version.
+
+## 🗂️ Offline: no website, no npm
+
+The ready-built code is also in this repo:
+- Open **`public/index.html`** from your clone (double-click it). It is the same page.
+- Or open **`unfollow-radar.console.js`**, copy all of it, and paste it into the console.
 
 ### Rebuild it yourself (optional)
 
@@ -100,7 +123,7 @@ Select-String -Path dist/dist.js -Pattern 'https?://[a-zA-Z0-9.-]+' -AllMatches 
 | `npm run build` | Build `dist/dist.js` and embed it in `public/index.html` |
 | `npm run build-dev` | The original live-reload dev server |
 
-More detail in [PRIVATE-BUILD.md](PRIVATE-BUILD.md): hosting, updating from the original safely, and checks.
+More detail in [PRIVATE-BUILD.md](PRIVATE-BUILD.md): what changed from the original, publishing, and checks.
 
 ## 📜 Credits & license
 
